@@ -18,13 +18,17 @@ D:\learnWorktree
 git@github.com:rookie2000/learnWorktree.git
 ```
 
-因为这个 Windows 目录触发了 Git 的 `safe.directory` 保护，本教程里的命令统一写成：
+这个仓库已经被加入 Git 全局 `safe.directory`，所以本教程里的命令都可以直接写成普通 `git` 命令：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree <command>
+git <command>
 ```
 
-如果你后续想长期消除这个提示，可以单独学习 `git config --global --add safe.directory ...`，但本教程不依赖全局配置。
+如果你以后新建了别的 worktree，又遇到 `detected dubious ownership`，只需要把对应目录加入安全列表：
+
+```powershell
+git config --global --add safe.directory D:/your-worktree-path
+```
 
 ## 1. 先建立心智模型
 
@@ -66,7 +70,7 @@ cd D:\learnWorktree
 检查当前分支和状态：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree status --short --branch
+git status --short --branch
 ```
 
 预期看到类似：
@@ -78,7 +82,7 @@ git -c safe.directory=D:/learnWorktree status --short --branch
 查看当前有哪些 worktree：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree worktree list
+git worktree list
 ```
 
 如果你接着上一轮学习，现在可能会看到：
@@ -102,7 +106,7 @@ cd D:\learnWorktree-agent-docs
 查看它绑定的分支：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree-agent-docs branch --show-current
+git branch --show-current
 ```
 
 预期：
@@ -128,13 +132,13 @@ gitdir: D:/learnWorktree/.git/worktrees/learnWorktree-agent-docs
 继续看它的 Git 管理目录：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree-agent-docs rev-parse --git-dir
+git rev-parse --git-dir
 ```
 
 再看共享的 Git common dir：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree-agent-docs rev-parse --git-common-dir
+git rev-parse --git-common-dir
 ```
 
 你应该能观察到：
@@ -183,7 +187,7 @@ Set-Content -Encoding UTF8 -LiteralPath notes\agent-docs.md -Value @(
 检查状态：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree-agent-docs status --short --branch
+git status --short --branch
 ```
 
 预期：
@@ -196,8 +200,8 @@ git -c safe.directory=D:/learnWorktree-agent-docs status --short --branch
 提交：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree-agent-docs add notes/agent-docs.md
-git -c safe.directory=D:/learnWorktree-agent-docs commit -m "Add docs agent note"
+git add notes/agent-docs.md
+git commit -m "Add docs agent note"
 ```
 
 ### 4.2 experiment agent 做实验
@@ -224,7 +228,7 @@ Set-Content -Encoding UTF8 -LiteralPath experiments\agent-experiment.txt -Value 
 检查状态：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree-agent-exp status --short --branch
+git status --short --branch
 ```
 
 预期：
@@ -237,8 +241,8 @@ git -c safe.directory=D:/learnWorktree-agent-exp status --short --branch
 提交：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree-agent-exp add experiments/agent-experiment.txt
-git -c safe.directory=D:/learnWorktree-agent-exp commit -m "Add experiment agent note"
+git add experiments/agent-experiment.txt
+git commit -m "Add experiment agent note"
 ```
 
 ## 5. 回到 main，观察隔离效果
@@ -252,7 +256,7 @@ cd D:\learnWorktree
 检查状态：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree status --short --branch
+git status --short --branch
 ```
 
 检查 docs agent 的文件是否出现在 main：
@@ -281,14 +285,14 @@ False
 
 ```powershell
 cd D:\learnWorktree-agent-docs
-git -c safe.directory=D:/learnWorktree-agent-docs push -u origin agent/docs-note
+git push -u origin agent/docs-note
 ```
 
 推送 experiment 分支：
 
 ```powershell
 cd D:\learnWorktree-agent-exp
-git -c safe.directory=D:/learnWorktree-agent-exp push -u origin agent/experiment-note
+git push -u origin agent/experiment-note
 ```
 
 到 GitHub 上观察：远端现在应该有两个普通分支。GitHub 不知道你本地用了 worktree，它只看到普通 Git 分支和提交。
@@ -304,13 +308,13 @@ cd D:\learnWorktree
 查看历史：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree log --oneline --decorate --graph --all -10
+git log --oneline --decorate --graph --all -10
 ```
 
 合并 docs agent：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree merge agent/docs-note
+git merge agent/docs-note
 ```
 
 检查文件：
@@ -328,13 +332,13 @@ True
 此时你可以选择是否合并 experiment agent：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree merge agent/experiment-note
+git merge agent/experiment-note
 ```
 
 推送 main：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree push origin main
+git push origin main
 ```
 
 这里的关键理解是：多个 agent 可以并行产出分支，最后由主分支选择哪些要合并。
@@ -345,36 +349,36 @@ git -c safe.directory=D:/learnWorktree push origin main
 
 ```powershell
 cd D:\learnWorktree
-git -c safe.directory=D:/learnWorktree worktree list
+git worktree list
 ```
 
 移除 linked worktree：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree worktree remove D:/learnWorktree-agent-docs
-git -c safe.directory=D:/learnWorktree worktree remove D:/learnWorktree-agent-exp
+git worktree remove D:/learnWorktree-agent-docs
+git worktree remove D:/learnWorktree-agent-exp
 ```
 
 删除本地分支：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree branch -d agent/docs-note
-git -c safe.directory=D:/learnWorktree branch -d agent/experiment-note
+git branch -d agent/docs-note
+git branch -d agent/experiment-note
 ```
 
 删除远端分支：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree push origin --delete agent/docs-note
-git -c safe.directory=D:/learnWorktree push origin --delete agent/experiment-note
+git push origin --delete agent/docs-note
+git push origin --delete agent/experiment-note
 ```
 
 最后检查：
 
 ```powershell
-git -c safe.directory=D:/learnWorktree worktree list
-git -c safe.directory=D:/learnWorktree branch --list
-git -c safe.directory=D:/learnWorktree status --short --branch
+git worktree list
+git branch --list
+git status --short --branch
 ```
 
 理想结果：
@@ -393,7 +397,7 @@ main 和 origin/main 同步
 
 ```powershell
 cd D:\learnWorktree
-git -c safe.directory=D:/learnWorktree checkout agent/docs-note
+git checkout agent/docs-note
 ```
 
 而 `agent/docs-note` 已经被 `D:\learnWorktree-agent-docs` 使用，Git 会拒绝：
@@ -470,4 +474,3 @@ git rev-parse --git-dir
 # 查看共享 Git common dir
 git rev-parse --git-common-dir
 ```
-
