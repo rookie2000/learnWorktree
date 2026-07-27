@@ -1,0 +1,5 @@
+﻿Agent experiment worktree
+
+This file simulates a separate agent running an isolated experiment.
+
+Observation: this file exists only in the experiment worktree until the branch is merged.
